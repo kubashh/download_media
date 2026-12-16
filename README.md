@@ -1,27 +1,5 @@
 # mp3_yt_txt
 
-PIPELINE: YouTube → MP3 → TXT
-
-ETAP 0 (opcjonalny):
-
-- Pobiera wszystkie linki z kanału YouTube
-- Zapisuje je do pliku video_links.txt
-
-ETAP 1 (opcjonalny):
-
-- Pobiera MP3 z YouTube
-- Pomija pliki, które już istnieją
-
-ETAP 2 (opcjonalny):
-
-- Konwertuje MP3 → TXT (Whisper)
-- Pomija już przetworzone pliki
-
-Wymagania:
-pip install yt-dlp openai-whisper tqdm
-
-- ffmpeg
-
 ## Dev
 
 Dev command
