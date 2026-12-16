@@ -1,70 +1,12 @@
-import argparse
 import os
-import shutil
-from lib import Config, readJson
-from linksFromYT import linksFromYTChanel
+from lib import Config
+from parseArguments import parseArguments
 from yt2mp3list import yt2mp3list
 
+
 # Cli
-def cli():
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument("url");
-
-    parser.add_argument(
-        "-o", "--outdir",
-        help="Output directory",
-        default="./dist",
-    )
-    parser.add_argument(
-        "-c", "--channel",
-        help="YouTube channel URL",
-    )
-    parser.add_argument(
-        "-q", "--quality",
-        choices=["good", "better", "best"],
-        default="good",
-        help="Output quality",
-    )
-    parser.add_argument(
-        "--continue",
-        help="Continue downloading from where it left off",
-        action="store_true",
-    )
-    parser.add_argument(
-        "--refetch",
-        help="Download evrything from zero",
-        action="store_true",
-    )
-    parser.add_argument(
-        "--clear",
-        help="Clear outdir before downloading",
-        action="store_true",
-    )
-
-    args = parser.parse_args()
-
-    if getattr(args, "continue"):
-        configArgs = readJson(os.path.join(args.outdir, "cached_info.json"))
-        print(configArgs)
-        config = Config(configArgs)
-        print("Continue flag is not implemented yet. Exiting.")
-        exit()
-
-    configArgs = {
-        "channel": args.channel,
-        "outdir": args.outdir,
-        "quality": args.quality,
-    }
-
-    config = Config(configArgs)
-
-    if args.url:
-        config.links.append(args.url)
-
-    # Clear outdir if --clear flag is set
-    if args.clear:
-        shutil.rmtree(config.outdir, ignore_errors=True)
+def cli() -> None:
+    config: Config = parseArguments();
 
     # Setup
     # Make distdir if not exists
@@ -72,10 +14,6 @@ def cli():
 
     # # Cache options
     # saveJson(config.chached_info_path, configArgs)
-
-    # Fetch all video links from channel and save to file
-    if config.channel:
-        linksFromYTChanel(config)
 
     # TODO Download mp3 from links
     # First check how many mp3 files are already downloaded (create data.js file)

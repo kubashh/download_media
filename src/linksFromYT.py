@@ -1,55 +1,56 @@
 import subprocess
 import shutil
 import json
-import os
-from lib import Config, saveJson
 
-def linksFromYTChanel(config: Config):
+# Example channel json
+# {
+#   "entries": [
+#     // Videos
+#     {
+#       "entries": [{
+#         "title": "", // String
+#         "durastion": 0, // Number
+#         "id": "abcdefGhIJk", // String
+#         "url": "", // String
+#       }, /* Another videos */]
+#     },
+#     // Shorts
+#     { /* content */ }
+#   ]
+# }
+
+def linksFromYTChanel(channel: str) -> list[str]:
     if shutil.which("yt-dlp") is None:
         print("yt-dlp not found. You need to install yt-dlp cli!")
         exit(1)
 
-    print(f"Fetching links from {config.channel} YT channel...")    
+    print(f"Fetching links from {channel} YT channel...")
+
+    links: list[str] = []
 
     # Run yt-dlp and download JSON
     result = subprocess.run(
-        ["yt-dlp", "--flat-playlist", "-J", config.channel],
+        ["yt-dlp", "--flat-playlist", "-J", channel],
         capture_output=True,
         text=True
     )
 
     # Parse JSON output
-    data = json.loads(result.stdout)
-    config.channel_name = data.get("channel", "")
-
-    video_urls = []
-    videos = []
+    data: any = json.loads(result.stdout)
+    entries: any = data.get("entries", [])
+    videos: any = entries[0]
+    videos_entries: any = videos.get("entries")
+    # shorts: any = entries[1]
 
     # Get ID and make full liinks
-    for entry in data.get("entries", []):
+    for entry in videos_entries:
         if entry:
-            video_id = entry.get("id")
-            video_title = entry.get("title")
+            video_id: str | None = entry.get("id")
+            video_title: str | None = entry.get("title")
             if not video_id or not video_title:
                 print(f"Warning: Missing video ID or title for entry: {entry}" \
                       f"Skipping {video_id} entry.")
                 continue
-            videos.append({
-                "url": f"https://www.youtube.com/watch?v={video_id}",
-                "title": video_title,
-            })
-            if video_id:
-                url = f"https://www.youtube.com/watch?v={video_id}"
-                video_urls.append(url)
+            links.append(f"https://www.youtube.com/watch?v={video_id}")
 
-    # Save to file
-    os.makedirs(os.path.dirname(config.links_path), exist_ok=True)
-    with open(config.links_path, "w", encoding="utf-8") as f:
-        for url in video_urls:
-            f.write(url + "\n")
-
-    saveJson(config.fetched_info_path, data)
-    saveJson(config.fetched_data_path, videos)
-    print(f"Saved {len(video_urls)} links to {config.links_path}")
-
-    config.links = video_urls
+    return links
