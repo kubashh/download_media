@@ -1,11 +1,11 @@
 import argparse
 import os
 import shutil
-from lib import Entry, Config
+from lib import Entry
 from entriesFromYTChanel import entriesFromYTChanel
 
 
-def parseArguments() -> Config:
+def parseArguments() -> list[Entry]:
     parser: argparse.ArgumentParser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -49,25 +49,15 @@ def parseArguments() -> Config:
         print("Continue flag is not implemented yet. Exiting.")
         exit()
 
-    config: Config = Config()
-    config.outdir = args.outdir
-    config.audio = args.audio
-    config.audio_quality = args.quality
-
-    config.entries = []
+    # Clear outdir if --clear flag is set and is no current directory
+    if args.clear and args.outdir != "." and args.outdir != "./":
+        shutil.rmtree(args.outdir, ignore_errors=True)
 
     if str.endswith(args.url, ".txt"):
-        config.entries = entriesFromFile(args.url, config.outdir, config.audio)
+        return entriesFromFile(args.url, args.outdir, args.audio)
     elif "www.youtube.com/channel/" in args.url or "www.youtube.com/@" in args.url:
-        config.entries = entriesFromYTChanel(args.url, config.outdir, config.audio)
-    else:
-        config.entries = [Entry(args.url, config.outdir, config.audio)]
-
-    # Clear outdir if --clear flag is set
-    if args.clear and args.outdir != "." and args.outdir != "./":
-        shutil.rmtree(config.outdir, ignore_errors=True)
-
-    return config
+        return entriesFromYTChanel(args.url, args.outdir, args.audio)
+    return [Entry(args.url, args.outdir, args.audio)]
 
 
 def entriesFromFile(path: str, outdir: str, audio: bool) -> list[Entry]:

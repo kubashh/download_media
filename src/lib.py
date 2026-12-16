@@ -5,18 +5,18 @@ class Entry():
     url: str
     outdir: str
     audio: bool
-    audio_quality: str
+    audio_quality: str | None
 
-    def __init__(self: Entry, url: str, outdir: str, audio: bool):
+    title: str | None
+    duraction: int | None
+
+    def __init__(self: Entry, url: str, outdir: str, audio: bool) -> Entry:
         self.url = url
         self.outdir = outdir
         self.audio = audio
-
-class Config():
-    entries: list[Entry]
-    outdir: str
-    audio: bool
-    audio_quality: str
+        self.audio_quality = None
+        self.duraction = None
+        self.title = None
 
 
 # Util
