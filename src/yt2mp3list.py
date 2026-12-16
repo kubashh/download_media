@@ -2,7 +2,7 @@ import yt_dlp
 import os
 import time
 import random
-from lib import Config
+from lib import Entry, Config
 
 
 def yt2mp3list(config: Config) -> None:
@@ -14,8 +14,8 @@ def yt2mp3list(config: Config) -> None:
     os.makedirs(config.outdir, exist_ok=True)
 
     # If no links read it from links
-    for link in config.links:
-        download_mp3(link, config)
+    for entry in config.entries:
+        download_mp3(entry, config)
         doned += 1
         print_progress(doned, len(config.links))
         time.sleep(randDelay())
@@ -32,7 +32,7 @@ def randDelay() -> float:
     return random.uniform(10, 25)
 
 
-def download_mp3(url: str, config: Config) -> None:
+def download_mp3(entry: Entry, config: Config) -> None:
     ydl_opts = {
         "format": "bestaudio/best", # TODO use quality specified in config
         "outtmpl": os.path.join(config.outdir, "%(title)s.%(ext)s"),
@@ -42,7 +42,7 @@ def download_mp3(url: str, config: Config) -> None:
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=True)
+            info = ydl.extract_info(entry.url, download=True)
 
             title: str | None = info.get("title", "")
             duration: str = format_duration(info.get("duration"))
@@ -66,7 +66,7 @@ def download_mp3(url: str, config: Config) -> None:
 
             return {
                 "title": title,
-                "url": url,
+                "url": entry.url,
                 "date": upload_date,
                 "duration": duration,
                 "format": "mp3",
@@ -74,7 +74,7 @@ def download_mp3(url: str, config: Config) -> None:
             }
 
     except Exception as e:
-        print(f"Error in {url}: {e}")
+        print(f"Error in {entry.url}: {e}")
         return
 
 

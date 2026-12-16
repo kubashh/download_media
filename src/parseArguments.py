@@ -1,8 +1,8 @@
 import argparse
 import os
 import shutil
-from lib import Config, readJson
-from linksFromYT import linksFromYTChanel
+from lib import Entry, Config
+from entriesFromYTChanel import entriesFromYTChanel
 
 
 def parseArguments() -> Config:
@@ -54,15 +54,14 @@ def parseArguments() -> Config:
     config.audio = args.audio
     config.audio_quality = args.quality
 
-    config.links = []
+    config.entries = []
 
     if str.endswith(args.url, ".txt"):
-        config.links = getLinksFromFile(args.url)
+        config.entries = entriesFromFile(args.url, config.outdir, config.audio)
     elif "www.youtube.com/channel/" in args.url or "www.youtube.com/@" in args.url:
-        # Fetch all video links from channel and save to file
-        config.links = linksFromYTChanel(args.url)
+        config.entries = entriesFromYTChanel(args.url, config.outdir, config.audio)
     else:
-        config.links.append(args.url)
+        config.entries = [Entry(args.url, config.outdir, config.audio)]
 
     # Clear outdir if --clear flag is set
     if args.clear and args.outdir != "." and args.outdir != "./":
@@ -71,8 +70,8 @@ def parseArguments() -> Config:
     return config
 
 
-def getLinksFromFile(path: str) -> list[str]:
-    links: list[str] = []
+def entriesFromFile(path: str, outdir: str, audio: bool) -> list[Entry]:
+    entries: list[Entry] = []
 
     # Check file existence
     if not os.path.exists(path):
@@ -80,6 +79,8 @@ def getLinksFromFile(path: str) -> list[str]:
         return
 
     with open(path, "r", encoding="utf-8") as f:
-        links = f.read().splitlines()
+        links: list[str] = f.read().splitlines()
+        for link in links:
+            entries.append(Entry(link, outdir, audio))
 
-    return links
+    return entries
