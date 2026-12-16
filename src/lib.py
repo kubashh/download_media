@@ -1,3 +1,4 @@
+import json
 import os
 from typing import TypedDict
 
@@ -13,8 +14,14 @@ class VideoObj(TypedDict):
     title: str
     upload_date: str
 
+class Entry():
+    url: str
+    outdir: str
+    audio: bool
+    audio_quality: str
 
 class Config():
+    entries: list[Entry]
     channel: str
     channel_name: str
     outdir: str
@@ -45,3 +52,18 @@ class Config():
         if len(self.links) == 0:
             pass
             # Load links from file if not user need to specify YT channel
+
+
+# Util
+def saveFileForce(path: str, data: str):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(data)
+
+def saveJson(path: str, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def readJson(path: str):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)

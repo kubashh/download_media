@@ -3,7 +3,7 @@ import os
 import time
 import random
 import csv
-from lib.consts import Config
+from lib import Config
 
 
 def rand_delay():
@@ -90,8 +90,12 @@ def print_progress(current, total, bar_length=40):
 
 def yt2mp3list(config: Config):
     # If no links read it from links
+    if(len(config.links) > 0):
+        data = download_mp3(config.links[0], config)
+        print(data)
     if len(config.links) == 0:
-        pass
+        return
+    
     print(f"Audio quality: {config.audio_quality}")
 
     # Make dir for videos

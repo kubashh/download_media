@@ -2,8 +2,7 @@ import subprocess
 import shutil
 import json
 import os
-import lib.util
-from lib.consts import Config
+from lib import Config, saveJson
 
 def linksFromYTChanel(config: Config):
     if shutil.which("yt-dlp") is None:
@@ -49,8 +48,8 @@ def linksFromYTChanel(config: Config):
         for url in video_urls:
             f.write(url + "\n")
 
-    lib.util.saveJson(config.fetched_info_path, data)
-    lib.util.saveJson(config.fetched_data_path, videos)
+    saveJson(config.fetched_info_path, data)
+    saveJson(config.fetched_data_path, videos)
     print(f"Saved {len(video_urls)} links to {config.links_path}")
 
     config.links = video_urls
