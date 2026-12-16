@@ -26,10 +26,6 @@ def print_progress(current: int, total: int) -> None:
     print(f"\rprogress: {int(progress * 100):>3}% ({current:>{maxLen}}/{total:>{maxLen}})")
 
 
-def randDelay() -> float:
-    return random.uniform(10, 25)
-
-
 # TODO use quality specified in config
 def download_mp3_or_video(entry: Entry) -> Entry | None:
     ydl_opts = {
@@ -49,8 +45,8 @@ def download_mp3_or_video(entry: Entry) -> Entry | None:
         # Prefer the best video at up to 1920×1080, plus the best audio.
         # Fall back to the best combined format if needed.
         ydl_opts["format"] = (
-            "bestvideo[height<=1080][width<=1920]+bestaudio/"
-            "best[height<=1080][width<=1920]/best"
+            "bestvideo[height<=1080][vcodec^=avc1]+bestaudio[ext=m4a]/"
+            "best[height<=1080][vcodec^=avc1]/best"
         )
         ydl_opts["merge_output_format"] = "mp4"
 
@@ -64,6 +60,12 @@ def download_mp3_or_video(entry: Entry) -> Entry | None:
 
         return entry
 
-    except Exception as e:
-        print(f"Error in {entry.url}: {e}")
-        return None
+    # Force to try download one more time
+    except Exception:
+        print(f"Exception: try download {entry.url} one more time")
+        time.sleep(randDelay())
+        return download_mp3_or_video(entry)
+
+
+def randDelay() -> float:
+    return random.uniform(1, 25)
