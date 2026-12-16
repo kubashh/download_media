@@ -51,12 +51,8 @@ def download_mp3_or_video(entry: Entry) -> Entry | None:
         ydl_opts["merge_output_format"] = "mp4"
 
     try:
-        os.makedirs(entry.outdir, exist_ok=True)
-
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(entry.url, download=True)
-            entry.title = info.get("title", "")
-            entry.duration = info.get("duration")
+            ydl.extract_info(entry.url, download=True)
 
         return entry
 
@@ -68,4 +64,4 @@ def download_mp3_or_video(entry: Entry) -> Entry | None:
 
 
 def randDelay() -> float:
-    return random.uniform(1, 25)
+    return random.uniform(0, 25)

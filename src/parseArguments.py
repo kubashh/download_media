@@ -30,24 +30,29 @@ def parseArguments() -> list[Entry]:
         action="store_true",
     )
     parser.add_argument(
-        "--continue",
-        help="Continue downloading from where it left off",
-        action="store_true",
-    )
-    parser.add_argument(
         "--clear",
         help="Clear outdir before downloading",
         action="store_true",
     )
+    # parser.add_argument(
+    #     "-t", "--threads",
+    #     default=8,
+    #     help="Count of media downloading in same time",
+    # )
+    # parser.add_argument(
+    #     "--continue",
+    #     help="Continue downloading from where it left off",
+    #     action="store_true",
+    # )
 
     args = parser.parse_args()
 
-    if getattr(args, "continue"):
-        # configArgs: any = readJson(os.path.join(args.outdir, "cached_info.json"))
-        # print(configArgs)
-        # config: Config = Config(configArgs)
-        print("Continue flag is not implemented yet. Exiting.")
-        exit()
+    # if getattr(args, "continue"):
+    #     # configArgs: any = readJson(os.path.join(args.outdir, "cached_info.json"))
+    #     # print(configArgs)
+    #     # config: Config = Config(configArgs)
+    #     print("Continue flag is not implemented yet. Exiting.")
+    #     exit()
 
     # Clear outdir if --clear flag is set and is no current directory
     if args.clear and args.outdir != "." and args.outdir != "./":

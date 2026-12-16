@@ -10,7 +10,6 @@ from lib import Entry
 #     {
 #       "entries": [{
 #         "title": "", // String
-#         "durastion": 0, // Number
 #         "id": "abcdefGhIJk", // String
 #         "url": "", // String
 #       }, /* Another videos */]
@@ -46,12 +45,11 @@ def entriesFromYTChanel(channel: str, outdir: str, audio: bool) -> list[Entry]:
     # Get ID and make full liinks
     for vid_entry in videos_entries:
         if vid_entry:
-            video_id: str | None = vid_entry.get("id")
-            video_title: str | None = vid_entry.get("title")
-            if not video_id or not video_title:
+            video_url: str | None = vid_entry.get("url")
+            if not video_url:
                 print(f"Warning: Missing video ID or title for entry: {vid_entry}" \
-                      f"Skipping {video_id} entry.")
+                      f"Skipping {video_url} entry.")
                 continue
-            entries.append(f"https://www.youtube.com/watch?v={video_id}", outdir, audio)
+            entries.append(Entry(video_url, outdir, audio))
 
     return entries
