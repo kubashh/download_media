@@ -1,17 +1,19 @@
 import json
 
 
-class Entry():
-    url: str
+class Config():
+    links: list[str]
     outdir: str
     audio: bool
     audio_quality: str | None
+    threads: int
 
-    def __init__(self: Entry, url: str, outdir: str, audio: bool) -> Entry:
-        self.url = url
+    def __init__(self: Config, links: list[str], outdir: str, audio: bool, audio_quality: str | None, threads: int):
+        self.links = links
         self.outdir = outdir
         self.audio = audio
-        self.audio_quality = None
+        self.audio_quality = audio_quality
+        self.threads = threads
 
 
 # Util

@@ -2,39 +2,52 @@ import yt_dlp
 import os
 import time
 import random
-from lib import Entry
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Lock
 
 
-def yt2mp3list(entries: list[Entry]) -> None:
-    doned: int = 0
-
+def yt2mp3list(links: list[str], outdir: str, audio: bool, threads: int) -> None:
     # print(f"Start downloading with audio quality: {config.audio_quality}")
 
-    # If no links read it from links
-    for entry in entries:
-        download_mp3_or_video(entry)
-        doned += 1
-        print_progress(doned, len(entries))
+    done: int = 0
+    progress_lock = Lock()
+
+    def download_one(link: str) -> None:
+        nonlocal done
+
+        downloadMediaFromUrl(link, outdir, audio)
+
+        with progress_lock:
+            done += 1
+            printProgress(done, len(links))
+
         time.sleep(randDelay())
+
+    with ThreadPoolExecutor(max_workers=threads) as pool:
+        futures = [pool.submit(download_one, link) for link in links]
+
+        # Surface exceptions from failed downloads.
+        for future in as_completed(futures):
+            future.result()
 
     print("Done.")
 
 
-def print_progress(current: int, total: int) -> None:
+def printProgress(current: int, total: int) -> None:
     maxLen: int = len(str(total))
     progress: float = current / total
     print(f"\rprogress: {int(progress * 100):>3}% ({current:>{maxLen}}/{total:>{maxLen}})")
 
 
 # TODO use quality specified in config
-def download_mp3_or_video(entry: Entry) -> Entry | None:
+def downloadMediaFromUrl(url: str, outdir: str, audio: bool) -> None:
     ydl_opts = {
-        "outtmpl": os.path.join(entry.outdir, "%(title)s.%(ext)s"),
+        "outtmpl": os.path.join(outdir, "%(title)s.%(ext)s"),
         "noplaylist": True,
         "quiet": True,
     }
 
-    if entry.audio:
+    if audio:
         ydl_opts["format"] = "bestaudio/best"
         ydl_opts["postprocessors"] = [{
             "key": "FFmpegExtractAudio",
@@ -52,16 +65,14 @@ def download_mp3_or_video(entry: Entry) -> Entry | None:
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            ydl.extract_info(entry.url, download=True)
-
-        return entry
+            ydl.extract_info(url, download=True)
 
     # Force to try download one more time
     except Exception:
-        print(f"Exception: try download {entry.url} one more time")
+        print(f"Exception: try download {url} one more time")
         time.sleep(randDelay())
-        return download_mp3_or_video(entry)
+        return downloadMediaFromUrl(url, outdir, audio)
 
 
 def randDelay() -> float:
-    return random.uniform(0, 25)
+    return random.randint(5, 100)

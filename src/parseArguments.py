@@ -1,11 +1,11 @@
 import argparse
 import os
 import shutil
-from lib import Entry
-from entriesFromYTChanel import entriesFromYTChanel
+from lib import Config
+from linksFromYTChanel import linksFromYTChanel
 
 
-def parseArguments() -> list[Entry]:
+def parseArguments() -> Config:
     parser: argparse.ArgumentParser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -15,30 +15,30 @@ def parseArguments() -> list[Entry]:
 
     parser.add_argument(
         "-o", "--outdir",
-        help="Output directory",
         default="./dist",
+        help="Output directory",
     )
     parser.add_argument(
         "-q", "--quality",
         choices=["good", "better", "best"],
-        default="good",
+        default="best",
         help="Output quality",
     )
     parser.add_argument(
         "--audio",
-        help="Download audio mp3 file only",
         action="store_true",
+        help="Download audio mp3 file only",
     )
     parser.add_argument(
         "--clear",
-        help="Clear outdir before downloading",
         action="store_true",
+        help="Clear outdir before downloading",
     )
-    # parser.add_argument(
-    #     "-t", "--threads",
-    #     default=8,
-    #     help="Count of media downloading in same time",
-    # )
+    parser.add_argument(
+        "-t", "--threads",
+        default=4,
+        help="Count of media downloading in same time",
+    )
     # parser.add_argument(
     #     "--continue",
     #     help="Continue downloading from where it left off",
@@ -58,15 +58,21 @@ def parseArguments() -> list[Entry]:
     if args.clear and args.outdir != "." and args.outdir != "./":
         shutil.rmtree(args.outdir, ignore_errors=True)
 
-    if str.endswith(args.url, ".txt"):
-        return entriesFromFile(args.url, args.outdir, args.audio)
-    elif "www.youtube.com/channel/" in args.url or "www.youtube.com/@" in args.url:
-        return entriesFromYTChanel(args.url, args.outdir, args.audio)
-    return [Entry(args.url, args.outdir, args.audio)]
+    url: str = args.url
+    outdir: str = args.outdir
+    audio: bool = args.audio
+    audio_quality: str | None = None
+    threads: int = args.threads
+
+    if str.endswith(url, ".txt"):
+        return Config(linksFromFile(url), outdir, audio, audio_quality, threads)
+    elif "www.youtube.com/channel/" in url or "www.youtube.com/@" in url:
+        return Config(linksFromYTChanel(url), outdir, audio, audio_quality, threads)
+    return Config([url], outdir, audio, audio_quality, threads)
 
 
-def entriesFromFile(path: str, outdir: str, audio: bool) -> list[Entry]:
-    entries: list[Entry] = []
+def linksFromFile(path: str) -> list[str]:
+    links: list[str] = []
 
     # Check file existence
     if not os.path.exists(path):
@@ -76,6 +82,6 @@ def entriesFromFile(path: str, outdir: str, audio: bool) -> list[Entry]:
     with open(path, "r", encoding="utf-8") as f:
         links: list[str] = f.read().splitlines()
         for link in links:
-            entries.append(Entry(link, outdir, audio))
+            links.append(link)
 
-    return entries
+    return links

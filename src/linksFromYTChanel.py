@@ -1,7 +1,6 @@
 import subprocess
 import shutil
 import json
-from lib import Entry
 
 # Example channel json
 # {
@@ -19,14 +18,14 @@ from lib import Entry
 #   ]
 # }
 
-def entriesFromYTChanel(channel: str, outdir: str, audio: bool) -> list[Entry]:
+def linksFromYTChanel(channel: str) -> list[str]:
     if shutil.which("yt-dlp") is None:
         print("yt-dlp not found. You need to install yt-dlp cli!")
         exit(1)
 
     print(f"Fetching links from {channel} YT channel...")
 
-    entries: list[Entry] = []
+    links: list[str] = []
 
     # Run yt-dlp and download JSON
     result = subprocess.run(
@@ -50,6 +49,6 @@ def entriesFromYTChanel(channel: str, outdir: str, audio: bool) -> list[Entry]:
                 print(f"Warning: Missing video ID or title for entry: {vid_entry}" \
                       f"Skipping {video_url} entry.")
                 continue
-            entries.append(Entry(video_url, outdir, audio))
+            links.append(video_url)
 
-    return entries
+    return links
