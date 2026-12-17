@@ -1,13 +1,13 @@
 import yt_dlp
 import os
 import time
-import random
+from random import randint
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 
 
 def yt2mp3list(links: list[str], outdir: str, audio: bool, threads: int) -> None:
-    # print(f"Start downloading with audio quality: {config.audio_quality}")
+    print(f"Start downloading {len(links)} {"audio" if audio else ("video" if len(links) == 1 else "videos")}. outdir: {outdir} threads: {threads}")
 
     done: int = 0
     progress_lock = Lock()
@@ -75,4 +75,4 @@ def downloadMediaFromUrl(url: str, outdir: str, audio: bool) -> None:
 
 
 def randDelay() -> float:
-    return random.randint(5, 100)
+    return randint(5, 100)

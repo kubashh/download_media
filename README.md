@@ -5,7 +5,9 @@
 Dev command
 
 ```sh
-sh run.sh -c='https://www.youtube.com/@stlucarz' -q=best
+sh run.sh link
+sh run.sh link_to
+sh run.sh https://www.youtube.com/@stlucarz
 ```
 
 ### Dependencies

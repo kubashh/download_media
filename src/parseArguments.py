@@ -1,6 +1,5 @@
 import argparse
 import os
-import shutil
 from lib import Config
 from linksFromYTChanel import linksFromYTChanel
 
@@ -54,21 +53,24 @@ def parseArguments() -> Config:
     #     print("Continue flag is not implemented yet. Exiting.")
     #     exit()
 
-    # Clear outdir if --clear flag is set and is no current directory
-    if args.clear and args.outdir != "." and args.outdir != "./":
-        shutil.rmtree(args.outdir, ignore_errors=True)
+    links: list[str] = getLinks(args.url)
 
-    url: str = args.url
-    outdir: str = args.outdir
-    audio: bool = args.audio
-    audio_quality: str | None = None
-    threads: int = args.threads
+    return Config(
+        links,
+        outdir=args.outdir,
+        audio=args.audio,
+        audio_quality= args.quality,
+        threads=args.threads,
+        clear=args.clear,
+    )
 
+
+def getLinks(url: str) -> list[str]:
     if str.endswith(url, ".txt"):
-        return Config(linksFromFile(url), outdir, audio, audio_quality, threads)
+        return linksFromFile(url)
     elif "www.youtube.com/channel/" in url or "www.youtube.com/@" in url:
-        return Config(linksFromYTChanel(url), outdir, audio, audio_quality, threads)
-    return Config([url], outdir, audio, audio_quality, threads)
+        return linksFromYTChanel(url)
+    return [url]
 
 
 def linksFromFile(path: str) -> list[str]:
@@ -80,8 +82,6 @@ def linksFromFile(path: str) -> list[str]:
         return
 
     with open(path, "r", encoding="utf-8") as f:
-        links: list[str] = f.read().splitlines()
-        for link in links:
-            links.append(link)
+        links = f.read().splitlines()
 
     return links

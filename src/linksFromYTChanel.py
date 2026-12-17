@@ -2,6 +2,7 @@ import subprocess
 import shutil
 import json
 
+
 # Example channel json
 # {
 #   "entries": [
@@ -17,6 +18,7 @@ import json
 #     { /* content */ }
 #   ]
 # }
+
 
 def linksFromYTChanel(channel: str) -> list[str]:
     if shutil.which("yt-dlp") is None:
